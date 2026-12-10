@@ -33,11 +33,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.topictimer.AppViewModel
 import com.example.topictimer.R
 import com.example.topictimer.ui.theme.TopicTimerTheme
 import kotlinx.coroutines.Job
@@ -48,15 +48,16 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun TimerPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
+fun TimerPage(onBack: () -> Unit, topic1: String, topic2: String) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val isPreview = LocalInspectionMode.current
     val fillProgress = remember { Animatable(0f) }
     var outOfTime by remember { mutableStateOf(false) }
 
     var job by remember { mutableStateOf<Job?>(null) }
-    val mediaBuzzer = if (appViewModel != null) MediaPlayer.create(context, R.raw.buzzer) else null  // Preview doesn't support MediaPlayer
-    val mediaDing = if (appViewModel != null) MediaPlayer.create(context, R.raw.ding) else null
+    val mediaBuzzer = if (!isPreview) MediaPlayer.create(context, R.raw.buzzer) else null  // Preview doesn't support MediaPlayer
+    val mediaDing = if (!isPreview) MediaPlayer.create(context, R.raw.ding) else null
     val vibrator = context.getSystemService(Vibrator::class.java)
     // Ignore system animation speed so the animation matches with the timer
     val fullSpeedMotionScale = object : MotionDurationScale {
@@ -107,11 +108,7 @@ fun TimerPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
     val theme = MaterialTheme.colorScheme
 
     if (!outOfTime) {
-        val topicText = if (appViewModel != null) {
-            "${appViewModel.topic1}\n\n${appViewModel.topic2}"
-        } else {
-            "Esimerkkiaihe 1\n\nEsimerkkiaihe 2"
-        }
+        val topicText = "${topic1}\n\n${topic2}"
 
         Surface(
             modifier = Modifier
@@ -191,6 +188,6 @@ fun TimerPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
 @Composable
 fun TimerPagePreview() {
     TopicTimerTheme {
-        TimerPage({})
+        TimerPage({}, "Example topic 1", "Example topic 2")
     }
 }

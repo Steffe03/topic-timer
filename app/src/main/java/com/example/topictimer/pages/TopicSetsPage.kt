@@ -16,14 +16,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.example.topictimer.AppViewModel
 import com.example.topictimer.ui.theme.TopicTimerTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.dp
@@ -33,36 +33,24 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.IconButton
-import androidx.compose.runtime.remember
 import androidx.compose.ui.text.style.TextAlign
 import com.example.topictimer.database.TopicSetWithCount
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun TopicSetsPage(onBack: () -> Unit, onOpenTopicsPage: (Int) -> Unit, onOpenNewTopicsPage: () -> Unit, appViewModel: AppViewModel? = null) {
-    val topicSets: List<TopicSetWithCount> =
-        if (appViewModel != null) {
-            appViewModel.getAllTopicSets().collectAsState(initial = emptyList()).value
-        } else {
-            exampleTopicSetsShort
-        }
-
-    var currentSetId by remember { mutableIntStateOf(1) }
-
-    if (appViewModel != null) {
-        currentSetId = appViewModel.getCurrentSetId()
-    }
-
+fun TopicSetsPage(onBack: () -> Unit, onOpenTopicsPage: (Int) -> Unit, onOpenNewTopicsPage: () -> Unit, topicSets: List<TopicSetWithCount>, currentSetId: Int, setTopicSet: (Int) -> Unit, removeTopicSet: (Int) -> Unit) {
     Surface {
         Column (modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
             Box (
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp)
             ) {
-                FilledTonalIconButton(onClick = { onBack() }) {
+                FilledTonalIconButton(
+                    onClick = { onBack() },
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = CardDefaults.cardColors().containerColor
+                    )
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back"
@@ -73,8 +61,7 @@ fun TopicSetsPage(onBack: () -> Unit, onOpenTopicsPage: (Int) -> Unit, onOpenNew
                 items(topicSets) { item ->
                     Card(
                         onClick = {
-                            appViewModel?.setTopicSet(item.topicSet.id)
-                            currentSetId = item.topicSet.id
+                            setTopicSet(item.topicSet.id)
                         },
                         modifier = Modifier.fillMaxWidth().padding(8.dp)
                     ) {
@@ -97,7 +84,7 @@ fun TopicSetsPage(onBack: () -> Unit, onOpenTopicsPage: (Int) -> Unit, onOpenNew
                             }
                             if (item.topicSet.id == currentSetId) {
                                 Row(modifier = Modifier.padding(bottom = 16.dp, start = 16.dp, end = 16.dp)) {
-                                    IconButton(onClick = { appViewModel?.removeTopicSet(item.topicSet.id) }, modifier = Modifier.fillMaxWidth(0.5F)) {Icon(Icons.Filled.Delete, contentDescription = "Delete set")}
+                                    IconButton(onClick = { removeTopicSet(item.topicSet.id) }, modifier = Modifier.fillMaxWidth(0.5F)) {Icon(Icons.Filled.Delete, contentDescription = "Delete set")}
                                     IconButton(onClick = { onOpenTopicsPage(item.topicSet.id) }, modifier = Modifier.fillMaxWidth()) {Icon(Icons.Filled.Edit, contentDescription = "Edit set")}
                                 }
                             }
@@ -124,6 +111,6 @@ fun TopicSetsPage(onBack: () -> Unit, onOpenTopicsPage: (Int) -> Unit, onOpenNew
 @Composable
 fun TopicSetsPagePreview() {
     TopicTimerTheme {
-        TopicSetsPage({}, {}, {})
+        TopicSetsPage({}, {}, {}, exampleTopicSetsShort, 1, {}, {})
     }
 }

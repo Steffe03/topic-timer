@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.runtime.collectAsState
 import com.example.topictimer.pages.TimerPage
 import com.example.topictimer.pages.TopicSetsPage
 import com.example.topictimer.pages.TopicsPage
@@ -60,13 +61,16 @@ class MainActivity : ComponentActivity() {
                         HomePage(
                             onOpenTimer = { navController.navigate("timer") },
                             onOpenTopicSetsPage = { navController.navigate("topicsets_page") },
-                            appViewModel = appViewModel
+                            topic1 = appViewModel.topic1,
+                            topic2 = appViewModel.topic2,
+                            getNextTopics = { appViewModel.getNextTopics() }
                         )
                     }
                     composable("timer") {
                         TimerPage(
                             onBack = { navController.popBackStack() },
-                            appViewModel = appViewModel
+                            topic1 = appViewModel.topic1,
+                            topic2 = appViewModel.topic2
                         )
                     }
                     composable("topicsets_page") {
@@ -74,21 +78,27 @@ class MainActivity : ComponentActivity() {
                             onBack = { navController.popBackStack() },
                             onOpenTopicsPage = { topicSetId -> navController.navigate("topics_page/$topicSetId") },
                             onOpenNewTopicsPage = { navController.navigate("new_topics_page") },
-                            appViewModel = appViewModel
+                            topicSets = appViewModel.getAllTopicSets().collectAsState(initial = emptyList()).value,
+                            currentSetId = appViewModel.currentSetId.collectAsState().value,
+                            setTopicSet = { setId -> appViewModel.setTopicSet(setId) },
+                            removeTopicSet = { setId -> appViewModel.removeTopicSet(setId) }
                         )
                     }
                     composable("topics_page/{topicSetId}") { backStackEntry ->
                         val topicSetId = backStackEntry.arguments?.getString("topicSetId")?.toInt() ?: 0
                         TopicsPage(
                             onBack = { navController.popBackStack() },
-                            appViewModel = appViewModel,
-                            topicSetId = topicSetId
+                            topics = appViewModel.getTopicsForSet(topicSetId).collectAsState(initial = emptyList()).value,
+                            removeTopic = { topicId -> appViewModel.removeTopic(topicId) }
                         )
                     }
                     composable("new_topics_page") {
                         NewTopicsPage(
                             onBack = { navController.popBackStack() },
-                            appViewModel = appViewModel
+                            apiKeySaved = appViewModel.apiKey.collectAsState().value != null,
+                            saveApiKey = { apiKey -> appViewModel.saveApiKey(apiKey) },
+                            clearApiKey = { appViewModel.clearApiKey() },
+                            askGemini = { prompt, setName -> appViewModel.askGemini(prompt, setName) }
                         )
                     }
                 }
@@ -99,7 +109,7 @@ class MainActivity : ComponentActivity() {
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {}, appViewModel: AppViewModel? = null) {
+fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {}, topic1: String, topic2: String, getNextTopics: () -> Unit) {
     val haptic = LocalHapticFeedback.current
 
     Surface {
@@ -124,14 +134,14 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
         }
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
             Text(
-                text = if (appViewModel != null) {"${appViewModel.topic1}\n\n${appViewModel.topic2}"} else {"Esimerkkiaihe 1\n\nEsimerkkiaihe 2"},
+                text = "${topic1}\n\n${topic2}",
                 modifier = Modifier.padding(bottom = 32.dp),
                 textAlign = TextAlign.Center
             )
             Button(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                    appViewModel?.getNextTopics()
+                    getNextTopics()
                 },
                 content = { Icon(Icons.Outlined.ChevronRight, contentDescription = "Seuraava", modifier = Modifier.size(64.dp)) },
                 modifier = Modifier.padding(bottom = 64.dp).size(width = 130.dp, height = 65.dp),
@@ -146,6 +156,6 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
 @Composable
 fun GreetingPreview() {
     TopicTimerTheme {
-        HomePage({})
+        HomePage({}, {}, "Example topic 1", "Example topic 2", {})
     }
 }

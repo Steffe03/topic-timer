@@ -24,6 +24,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withLink
+import com.example.topictimer.ui.theme.appLinkStyles
 
 @Composable
 fun ApiKeyDialog(
@@ -34,6 +38,19 @@ fun ApiKeyDialog(
 ) {
     var text by remember { mutableStateOf("") }
 
+    val annotatedText = buildAnnotatedString {
+        append("Give your personal Google AI API key. (Create it ")
+        withLink(
+            LinkAnnotation.Url(
+                url = "https://aistudio.google.com/api-keys",
+                styles = appLinkStyles()
+            )
+        ) {
+            append("here")
+        }
+        append(")")
+    }
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(16.dp),
@@ -41,7 +58,7 @@ fun ApiKeyDialog(
         ) {
             Column (modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (!apiKeySaved) {
-                    Text("Give your personal Google AI API key")
+                    Text(annotatedText)
                     TextField(
                         value = text,
                         onValueChange = { text = it },

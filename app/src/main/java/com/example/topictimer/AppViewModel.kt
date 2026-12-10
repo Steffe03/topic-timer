@@ -30,11 +30,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = AppDatabase.getDatabase(application, viewModelScope).topicDao()
     private val securityManager = SecurityManager(application)
 
-    private val currentSetId = MutableStateFlow(0)
-
     private var topics: List<Topic> = emptyList()
     private var topicNum1 = 0
     private var topicNum2 = 1
+    val currentSetId = MutableStateFlow(0)
 
     var topic1 by mutableStateOf("")
         private set
@@ -87,8 +86,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getAllTopicSets() = dao.getAllTopicSets()
-
-    fun getCurrentSetId() = currentSetId.value
 
     fun removeTopicSet(setId: Int) {
         viewModelScope.launch {

@@ -31,15 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.example.topictimer.AppViewModel
 import com.example.topictimer.components.ApiKeyDialog
 import com.example.topictimer.ui.theme.TopicTimerTheme
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.collectAsState
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun NewTopicsPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
+fun NewTopicsPage(onBack: () -> Unit, apiKeySaved: Boolean, saveApiKey: (String) -> Unit, clearApiKey: () -> Unit, askGemini: suspend (String, String) -> Unit) {
 
     var isLoading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -49,7 +47,6 @@ fun NewTopicsPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
     val noOfTopicsInt = noOfTopics.toIntOrNull()
     val wrongNoOfTopics = noOfTopicsInt != null && noOfTopicsInt !in 1..100
     var showDialog by remember { mutableStateOf(false) }
-    val apiKeySaved = appViewModel?.apiKey?.collectAsState()?.value != null
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -59,11 +56,11 @@ fun NewTopicsPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
                 ApiKeyDialog(
                     onDismiss = { showDialog = false },
                     onConfirm = { apiKey ->
-                        appViewModel?.saveApiKey(apiKey)
+                        saveApiKey(apiKey)
                         showDialog = false
                     },
                     onClearKey = {
-                        appViewModel?.clearApiKey()
+                        clearApiKey()
                         showDialog = false
                     },
                     apiKeySaved = apiKeySaved
@@ -105,7 +102,7 @@ fun NewTopicsPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
                         scope.launch {
                             isLoading = true
                             try {
-                                appViewModel?.askGemini(
+                                askGemini(
                                     "Anna minulle $noOfTopics aihetta Tapple-lautapelille. Tässä ohjeesi: $topicArea",
                                     topicArea  // TODO: Let the user choose the name of the topic set
                                 )
@@ -135,6 +132,6 @@ fun NewTopicsPage(onBack: () -> Unit, appViewModel: AppViewModel? = null) {
 @Composable
 fun NewTopicsPagePreview() {
     TopicTimerTheme {
-        NewTopicsPage({})
+        NewTopicsPage({}, false, {}, {}, {_, _ -> })
     }
 }
