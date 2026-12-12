@@ -2,6 +2,7 @@ package com.example.topictimer
 
 import android.app.Application
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
@@ -34,6 +35,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var topicNum1 = 0
     private var topicNum2 = 1
     val currentSetId = MutableStateFlow(0)
+    var selectedTopic by mutableIntStateOf(2)
 
     var topic1 by mutableStateOf("")
         private set
@@ -82,6 +84,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setTopicSet(setId: Int) {
+        selectedTopic = 2
         currentSetId.value = setId
     }
 
