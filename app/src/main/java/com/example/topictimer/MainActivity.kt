@@ -123,7 +123,7 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
             ) {
                 Button(
                     onClick = { onOpenTopicSetsPage() },
-                    enabled = !isSelectingTopic
+                    enabled = !isSelectingTopic,
                 ) {
                     Icon(imageVector = Icons.Outlined.EditNote, contentDescription = "Topic sets")
                 }
@@ -138,8 +138,9 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
                     },
                     enabled = !isSelectingTopic,
                     modifier = Modifier.padding(bottom = 64.dp).size(128.dp),
-                    content = { Icon(Icons.Outlined.Timer, contentDescription = "Aloita", modifier = Modifier.size(64.dp)) },
-                )
+                ) {
+                    Icon(Icons.Outlined.Timer, contentDescription = "Aloita", modifier = Modifier.size(64.dp))
+                }
             }
             Column(
                 Modifier.fillMaxSize().padding(bottom = 100.dp),

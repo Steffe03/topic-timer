@@ -70,7 +70,9 @@ fun NewTopicsPage(onBack: () -> Unit, apiKeySaved: Boolean, saveApiKey: (String)
                 modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { showDialog = true }) {
+                Button(
+                    onClick = { showDialog = true },
+                ) {
                     Icon(imageVector = Icons.Outlined.Key, contentDescription = "API key")
                 }
                 TextField(

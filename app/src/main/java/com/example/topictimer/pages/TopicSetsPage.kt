@@ -15,11 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,6 +28,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.text.style.TextAlign
 import com.example.topictimer.database.TopicSetWithCount
@@ -45,15 +43,12 @@ fun TopicSetsPage(onBack: () -> Unit, onOpenTopicsPage: (Int) -> Unit, onOpenNew
             Box (
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp)
             ) {
-                FilledTonalIconButton(
+                Button(
                     onClick = { onBack() },
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = CardDefaults.cardColors().containerColor
-                    )
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = "Back",
                     )
                 }
             }
@@ -63,7 +58,7 @@ fun TopicSetsPage(onBack: () -> Unit, onOpenTopicsPage: (Int) -> Unit, onOpenNew
                         onClick = {
                             setTopicSet(item.topicSet.id)
                         },
-                        modifier = Modifier.fillMaxWidth().padding(8.dp)
+                        modifier = Modifier.fillMaxWidth().padding(8.dp),
                     ) {
                         Column {
                             Row(modifier = Modifier.padding(16.dp)) {

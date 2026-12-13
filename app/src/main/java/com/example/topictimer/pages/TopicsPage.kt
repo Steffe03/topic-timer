@@ -14,10 +14,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +26,7 @@ import com.example.topictimer.exampleTopics
 import com.example.topictimer.ui.theme.TopicTimerTheme
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
@@ -41,22 +39,19 @@ fun TopicsPage(onBack: () -> Unit, topics: List<Topic>, removeTopic: (Int) -> Un
             Box(
                 modifier = Modifier.padding(start = 8.dp, top = 8.dp)
             ) {
-                FilledTonalIconButton(
+                Button(
                     onClick = { onBack() },
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = CardDefaults.cardColors().containerColor
-                    )
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = "Back",
                     )
                 }
             }
             LazyColumn {
                 items(topics) { item ->
                     Card(
-                        modifier = Modifier.fillMaxWidth().padding(8.dp)
+                        modifier = Modifier.fillMaxWidth().padding(8.dp),
                     ) {
                         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(item.description, modifier = Modifier.fillMaxWidth(0.9F))

@@ -6,14 +6,14 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +32,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.example.topictimer.ui.theme.Teal
+import com.example.topictimer.ui.theme.TopicTimerTheme
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -197,14 +200,28 @@ fun TopicCardAnimated(
                 this.translationY = animY.value
                 this.rotationZ = animRotation.value
                 this.alpha = finalAlpha.value
-            }
+            },
     ) {
-        Row(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
             Text(topic, textAlign = TextAlign.Center)
+            Box(
+                modifier = Modifier
+                    .width(130.dp)
+                    .height(10.dp)
+                    .background(color = Teal)
+                    .align(Alignment.BottomCenter)
+            )
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+fun TopicCardPreview() {
+    TopicTimerTheme {
+        TopicCardAnimated(topic = "Example topic", targetOffsetX = 0.dp, targetAlpha = 1f)
     }
 }
