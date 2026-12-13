@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
@@ -43,6 +42,7 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material3.Card
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -153,42 +153,55 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(space = 32.dp, alignment = Alignment.Bottom)
             ) {
-                if (isSelectingTopic) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    ) {
-                        TopicCardAnimated(
-                            topic = topics[0],
-                            offsetX = -400,
-                            offsetY = -100,
-                            rotation = -180f,
-                            onClick = {
-                                setSelectedTopic(0)
-                                isSelectingTopic = false
-                            }
-                        )
-                        TopicCardAnimated(
-                            topic = topics[1],
-                            offsetX = 400,
-                            offsetY = -100,
-                            rotation = 180f,
-                            onClick = {
-                                setSelectedTopic(1)
-                                isSelectingTopic = false
-                            }
-                        )
+                if (isSelectingTopic || selectedTopic != 2) {
+                    key(topics) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        ) {
+                            val targetOffset0 = if (selectedTopic == 0 && !isSelectingTopic) 0.dp else (-93).dp
+                            val targetAlpha0 = if (selectedTopic == 1 && !isSelectingTopic) 0f else 1f
+
+                            val targetOffset1 = if (selectedTopic == 1 && !isSelectingTopic) 0.dp else 93.dp
+                            val targetAlpha1 = if (selectedTopic == 0 && !isSelectingTopic) 0f else 1f
+
+                            TopicCardAnimated(
+                                topic = topics[0],
+                                targetOffsetX = targetOffset0,
+                                targetAlpha = targetAlpha0,
+                                incomingOffsetX = if (isSelectingTopic) (-400).dp else null,
+                                incomingOffsetY = if (isSelectingTopic) (-100).dp else null,
+                                incomingRotation = if (isSelectingTopic) -180f else null,
+                                outgoingOffsetY = 800.dp,
+                                outgoingRotation = 15f,
+                                duration = 200,
+                                onClick = {
+                                    if (isSelectingTopic) {
+                                        setSelectedTopic(0)
+                                        isSelectingTopic = false
+                                    }
+                                }
+                            )
+
+                            TopicCardAnimated(
+                                topic = topics[1],
+                                targetOffsetX = targetOffset1,
+                                targetAlpha = targetAlpha1,
+                                incomingOffsetX = if (isSelectingTopic) 400.dp else null,
+                                incomingOffsetY = if (isSelectingTopic) (-100).dp else null,
+                                incomingRotation = if (isSelectingTopic) 180f else null,
+                                outgoingOffsetY = 800.dp,
+                                outgoingRotation = -15f,
+                                duration = 200,
+                                onClick = {
+                                    if (isSelectingTopic) {
+                                        setSelectedTopic(1)
+                                        isSelectingTopic = false
+                                    }
+                                }
+                            )
+                        }
                     }
-                } else if (selectedTopic != 2) {
-                    TopicCardAnimated(
-                        topic = topics[selectedTopic],
-                        offsetX = if (selectedTopic == 0) -93 else 93,
-                        offsetY = 0,
-                        rotation = 0f,
-                        duration = 200,
-                        onClick = {}
-                    )
                 } else {
                     Card(
                         modifier = Modifier.height(170.dp).aspectRatio(1f)
