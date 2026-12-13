@@ -2,9 +2,11 @@ package com.example.topictimer.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -17,12 +19,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,9 +46,12 @@ fun TopicCardAnimated(
     outgoingOffsetY: Dp? = null,
     outgoingRotation: Float? = null,
     duration: Int = 300,
+    isDraggable: Boolean = false,
+    onDismiss: () -> Unit = {},
     onClick: () -> Unit = {},
 ) {
     val density = LocalDensity.current
+    val coroutineScope = rememberCoroutineScope()
 
     val incomingXPx = with(density) { incomingOffsetX?.toPx() ?: 0f }
     val incomingYPx = with(density) { incomingOffsetY?.toPx() ?: 0f }
@@ -131,6 +139,51 @@ fun TopicCardAnimated(
         label = "targetOffsetX"
     )
 
+    var dragOffsetX by remember { mutableFloatStateOf(0f) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    var dragRotation by remember { mutableFloatStateOf(0f) }
+
+    val dragModifier = if (isDraggable) {
+        Modifier.pointerInput(Unit) {
+            detectDragGestures(
+                onDragEnd = {
+                    if (kotlin.math.abs(dragOffsetX) > 180f || dragOffsetY > 180f) {
+                        coroutineScope.launch {
+                            val targetX = if (dragOffsetX > 0) 1000f else -1000f
+                            val targetRot = if (dragOffsetX > 0) 30f else -30f
+                            launch { animX.animateTo(targetX, tween(200)) }
+                            launch { animRotation.animateTo(targetRot, tween(200)) }
+                            kotlinx.coroutines.delay(200.milliseconds)
+                            onDismiss()
+                        }
+                    } else {
+                        coroutineScope.launch {
+                            dragOffsetX = 0f
+                            dragOffsetY = 0f
+                            dragRotation = 0f
+                            launch { animX.animateTo(0f, tween(200, easing = FastOutSlowInEasing)) }
+                            launch { animY.animateTo(0f, tween(200, easing = FastOutSlowInEasing)) }
+                            launch { animRotation.animateTo(0f, tween(200, easing = FastOutSlowInEasing)) }
+                        }
+                    }
+                },
+                onDrag = { change, dragAmount ->
+                    change.consume()
+                    dragOffsetX += dragAmount.x
+                    dragOffsetY += dragAmount.y
+                    dragRotation = dragOffsetX * 0.05f
+                    coroutineScope.launch {
+                        animX.snapTo(dragOffsetX)
+                        animY.snapTo(dragOffsetY)
+                        animRotation.snapTo(dragRotation)
+                    }
+                }
+            )
+        }
+    } else {
+        Modifier
+    }
+
     Card(
         onClick = onClick,
         enabled = finalAlpha.value > 0.5f,
@@ -138,6 +191,7 @@ fun TopicCardAnimated(
             .offset(x = animatedTargetOffsetX)
             .height(170.dp)
             .aspectRatio(1f)
+            .then(dragModifier)
             .graphicsLayer {
                 this.translationX = animX.value
                 this.translationY = animY.value

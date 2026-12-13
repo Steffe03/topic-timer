@@ -7,13 +7,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.topictimer.ui.theme.TopicTimerTheme
@@ -21,13 +19,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -37,9 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material3.Card
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -149,7 +142,7 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
                 )
             }
             Column(
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().padding(bottom = 100.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(space = 32.dp, alignment = Alignment.Bottom)
             ) {
@@ -175,6 +168,12 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
                                 outgoingOffsetY = 800.dp,
                                 outgoingRotation = 15f,
                                 duration = 200,
+                                isDraggable = (selectedTopic != 2 && !isSelectingTopic),
+                                onDismiss = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                                    getNextTopics()
+                                    isSelectingTopic = true
+                                },
                                 onClick = {
                                     if (isSelectingTopic) {
                                         setSelectedTopic(0)
@@ -193,6 +192,12 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
                                 outgoingOffsetY = 800.dp,
                                 outgoingRotation = -15f,
                                 duration = 200,
+                                isDraggable = (selectedTopic != 2 && !isSelectingTopic),
+                                onDismiss = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                                    getNextTopics()
+                                    isSelectingTopic = true
+                                },
                                 onClick = {
                                     if (isSelectingTopic) {
                                         setSelectedTopic(1)
@@ -203,28 +208,19 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
                         }
                     }
                 } else {
-                    Card(
-                        modifier = Modifier.height(170.dp).aspectRatio(1f)
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize().padding(16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("Press the button below for a topic", textAlign = TextAlign.Center)
-                        }
-                    }
+                    TopicCardAnimated(
+                        topic = "Swipe to get a topic",
+                        targetOffsetX = 0.dp,
+                        targetAlpha = 1f,
+                        isDraggable = true,
+                        onDismiss = {
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            getNextTopics()
+                            isSelectingTopic = true
+                        },
+                        onClick = {}
+                    )
                 }
-                Button(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        getNextTopics()
-                        isSelectingTopic = true
-                    },
-                    enabled = !isSelectingTopic,
-                    content = { Icon(Icons.Outlined.ChevronRight, contentDescription = "Seuraava", modifier = Modifier.size(64.dp)) },
-                    modifier = Modifier.padding(bottom = 64.dp).size(width = 130.dp, height = 65.dp),
-                    contentPadding = PaddingValues(8.dp)
-                )
             }
         }
     }
