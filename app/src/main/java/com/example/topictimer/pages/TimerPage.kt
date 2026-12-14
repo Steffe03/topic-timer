@@ -48,7 +48,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun TimerPage(onBack: () -> Unit, topic1: String, topic2: String) {
+fun TimerPage(onBack: () -> Unit, topic: String) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val isPreview = LocalInspectionMode.current
@@ -108,8 +108,6 @@ fun TimerPage(onBack: () -> Unit, topic1: String, topic2: String) {
     val theme = MaterialTheme.colorScheme
 
     if (!outOfTime) {
-        val topicText = "${topic1}\n\n${topic2}"
-
         Surface(
             modifier = Modifier
                 .fillMaxSize()
@@ -131,7 +129,7 @@ fun TimerPage(onBack: () -> Unit, topic1: String, topic2: String) {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = topicText,
+                        text = topic,
                         color = theme.onSurface,
                         modifier = Modifier.padding(bottom = 64.dp),
                         textAlign = TextAlign.Center
@@ -162,7 +160,7 @@ fun TimerPage(onBack: () -> Unit, topic1: String, topic2: String) {
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = topicText,
+                            text = topic,
                             color = theme.onPrimary,
                             modifier = Modifier.padding(bottom = 64.dp),
                             textAlign = TextAlign.Center
@@ -188,6 +186,6 @@ fun TimerPage(onBack: () -> Unit, topic1: String, topic2: String) {
 @Composable
 fun TimerPagePreview() {
     TopicTimerTheme {
-        TimerPage({}, "Example topic 1", "Example topic 2")
+        TimerPage({}, "Example topic 1")
     }
 }

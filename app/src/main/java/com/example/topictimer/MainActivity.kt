@@ -72,8 +72,7 @@ class MainActivity : ComponentActivity() {
                     composable("timer") {
                         TimerPage(
                             onBack = { navController.popBackStack() },
-                            topic1 = appViewModel.topic1,
-                            topic2 = appViewModel.topic2
+                            topic = listOf(appViewModel.topic1, appViewModel.topic2).getOrElse(appViewModel.selectedTopic) {""}
                         )
                     }
                     composable("topicsets_page") {
@@ -216,7 +215,6 @@ fun HomePage(onOpenTimer: () -> Unit = {}, onOpenTopicSetsPage: () -> Unit = {},
                         isDraggable = true,
                         onDismiss = {
                             haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                            getNextTopics()
                             isSelectingTopic = true
                         },
                         onClick = {}
